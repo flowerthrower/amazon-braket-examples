@@ -43,8 +43,10 @@ def get_hmatel(h1e, eri, di, dj):
 def get_perm(from_orb, to_orb, di, dj):
     """Determine sign of permutation needed to align two determinants.
     """
+    perm = sum(np.count_nonzero(occs[i + 1:] < occs[i])
+               for occs in (di, dj) for i in range(len(occs)))
+    di, dj = np.sort(di), np.sort(dj)
     nmove = 0
-    perm = 0
     for o in from_orb:
         io = np.where(dj==o)[0]
         perm += io - nmove

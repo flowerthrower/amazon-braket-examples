@@ -63,10 +63,15 @@ class QTrial:
         self.single_excitations += [c for c in product(np.arange(self.num_particles+1, self.nbasis*2, 2), np.arange(1, self.num_particles, 2))]
 
         self.double_excitations = []
+        double_occupations = set()
         for i in range(len(self.single_excitations)):
             for j in range(i+1, len(self.single_excitations)):
                 if self.single_excitations[j][0] != self.single_excitations[i][0] and self.single_excitations[j][1] != self.single_excitations[i][1]:
-                    self.double_excitations.append((self.single_excitations[i] + self.single_excitations[j]))
+                    excitation = self.single_excitations[i] + self.single_excitations[j]
+                    occupation = (tuple(sorted(excitation[::2])), tuple(sorted(excitation[1::2])))
+                    if occupation not in double_occupations:
+                        self.double_excitations.append(excitation)
+                        double_occupations.add(occupation)
 
         # process the shadow (compact dict, or a legacy (outcomes, Q_list) tuple)
         if shadow is None:
